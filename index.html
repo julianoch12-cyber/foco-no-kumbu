@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Foco no Kumbu">
+<meta name="theme-color" content="#1A7F4B">
+<meta name="description" content="Microcrédito Digital Angola - Crédito rápido, seguro e digital">
+<link rel="manifest" href="manifest.json">
+<title>FOCO NO KUMBU</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --primary:#1A7F4B;--primary-dark:#125c35;--accent:#F5A623;
+  --bg:#F4F6F9;--white:#fff;--text:#1a1a2e;--muted:#6b7280;
+  --border:#e5e7eb;--danger:#ef4444;--success:#22c55e;--warn:#f59e0b;
+  --card:#fff;
+}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:var(--primary);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .6s;}
+#splash .coin{font-size:4rem;animation:bounce 1s infinite;}
+#splash h1{font-size:2.4rem;font-weight:900;color:#fff;letter-spacing:-1px;margin-top:10px;}
+#splash h1 span{color:var(--accent);}
+#splash p{color:rgba(255,255,255,.65);margin-top:6px;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* LAYOUT */
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+.topbar{background:var(--primary);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar .logo{font-size:1.15rem;font-weight:900;}
+.topbar .logo span{color:var(--accent);}
+.topbar .back{cursor:pointer;display:flex;align-items:center;gap:8px;font-size:.95rem;}
+.content{flex:1;padding:18px;padding-bottom:84px;overflow-y:auto;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:100;}
+.bottom-nav button{flex:1;border:none;background:none;padding:10px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--muted);font-size:.62rem;font-weight:700;transition:color .2s;}
+.bottom-nav button.active{color:var(--primary);}
+.bottom-nav button .ic{font-size:1.35rem;}
+
+/* CARDS */
+.hero-card{background:linear-gradient(135deg,var(--primary) 0%,#0d5c34 100%);border-radius:20px;padding:22px;color:#fff;margin-bottom:18px;position:relative;overflow:hidden;}
+.hero-card::after{content:'💰';position:absolute;right:-10px;bottom:-15px;font-size:8rem;opacity:.1;}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px;}
+.section-title{font-size:.98rem;font-weight:700;margin-bottom:12px;}
+
+/* FORMS */
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:5px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:.92rem;font-family:inherit;outline:none;transition:border-color .2s;background:var(--bg);}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--primary);background:#fff;}
+.fg textarea{resize:none;height:80px;}
+.slider-val{font-size:1.5rem;font-weight:800;color:var(--primary);text-align:center;margin-bottom:5px;}
+input[type=range]{width:100%;accent-color:var(--primary);}
+
+/* BUTTONS */
+.btn{border:none;border-radius:11px;padding:13px 18px;font-size:.95rem;font-weight:700;width:100%;cursor:pointer;transition:.15s;}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-primary:active{transform:scale(.98);}
+.btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-sm{padding:7px 14px;font-size:.78rem;width:auto;border-radius:8px;}
+
+/* BADGES */
+.badge{padding:4px 10px;border-radius:20px;font-size:.7rem;font-weight:700;}
+.badge-green{background:#dcfce7;color:#16a34a;}
+.badge-yellow{background:#fef9c3;color:#ca8a04;}
+.badge-blue{background:#e0f2fe;color:#0284c7;}
+.badge-red{background:#fee2e2;color:#dc2626;}
+.badge-gray{background:#f3f4f6;color:#6b7280;}
+
+/* PROGRESS */
+.prog-bar{background:var(--border);border-radius:10px;height:8px;overflow:hidden;margin:8px 0;}
+.prog-fill{background:var(--primary);height:100%;border-radius:10px;transition:width .5s;}
+
+/* HIST */
+.hist-item{background:#fff;border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:11px;margin-bottom:9px;box-shadow:0 2px 6px rgba(0,0,0,.05);}
+.hist-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.bg-green{background:#dcfce7;} .bg-yellow{background:#fef9c3;} .bg-red{background:#fee2e2;} .bg-blue{background:#e0f2fe;}
+
+/* NOTIF */
+.notif-item{background:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.05);border-left:4px solid var(--primary);}
+.notif-item.warn{border-left-color:var(--warn);}
+.notif-item.danger{border-left-color:var(--danger);}
+.notif-item.success{border-left-color:var(--success);}
+.notif-dot{width:10px;height:10px;border-radius:50%;background:var(--primary);margin-top:4px;flex-shrink:0;}
+.notif-dot.warn{background:var(--warn);} .notif-dot.danger{background:var(--danger);} .notif-dot.success{background:var(--success);}
+
+/* MULTICAIXA */
+.mx-card{background:linear-gradient(135deg,#e63946,#c1121f);border-radius:18px;padding:22px;color:#fff;margin-bottom:18px;}
+.mx-steps{counter-reset:step;}
+.mx-step{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start;}
+.mx-step-num{background:var(--primary);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0;}
+.ref-box{background:#f0fdf4;border:2px dashed var(--primary);border-radius:12px;padding:16px;text-align:center;margin:14px 0;}
+.ref-num{font-size:2rem;font-weight:900;color:var(--primary);letter-spacing:3px;}
+
+/* ADMIN */
+.admin-topbar{background:#1a1a2e;color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+.stat-card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.stat-card .val{font-size:1.6rem;font-weight:900;}
+.stat-card .lbl{font-size:.75rem;color:var(--muted);margin-top:2px;}
+.stat-card .trend{font-size:.75rem;margin-top:6px;}
+.trend-up{color:var(--success);} .trend-down{color:var(--danger);}
+.client-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);}
+.client-row:last-child{border-bottom:none;}
+.client-avatar{width:38px;height:38px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;flex-shrink:0;}
+.client-info{flex:1;}
+.client-info .name{font-size:.88rem;font-weight:700;}
+.client-info .sub{font-size:.75rem;color:var(--muted);}
+.client-actions{display:flex;gap:6px;}
+
+/* REGISTO */
+.steps-bar{display:flex;gap:0;margin-bottom:22px;}
+.step-dot{flex:1;height:4px;background:var(--border);border-radius:4px;transition:.3s;}
+.step-dot.done{background:var(--primary);}
+.step-label{text-align:center;font-size:.78rem;color:var(--muted);margin-top:4px;}
+
+/* LOGIN */
+#loginScreen{background:linear-gradient(160deg,var(--primary) 0%,#0a4726 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px;}
+.login-box{background:#fff;border-radius:22px;padding:26px 22px;width:100%;max-width:420px;}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-logo .coin{font-size:3.2rem;}
+.login-logo h1{color:#fff;font-size:1.9rem;font-weight:900;}
+.login-logo h1 span{color:var(--accent);}
+.login-logo p{color:rgba(255,255,255,.6);font-size:.88rem;margin-top:4px;}
+.tab-row{display:flex;gap:0;margin-bottom:18px;background:var(--bg);border-radius:10px;padding:3px;}
+.tab-btn{flex:1;padding:8px;border:none;background:none;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;color:var(--muted);}
+.tab-btn.active{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.1);}
+
+/* TOAST */
+#toast{position:fixed;bottom:94px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a2e;color:#fff;padding:10px 20px;border-radius:20px;font-size:.83rem;opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;max-width:90%;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:26px 22px 38px;animation:slideUp .3s ease;position:relative;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-close{position:absolute;right:18px;top:16px;background:none;border:none;font-size:1.3rem;cursor:pointer;}
+
+/* NOTIF BELL */
+.notif-bell{position:relative;}
+.notif-badge{position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;border-radius:50%;width:16px;height:16px;font-size:.6rem;display:flex;align-items:center;justify-content:center;font-weight:800;}
+
+/* QUICK ACTIONS */
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px;}
+.qa-btn{background:#fff;border-radius:14px;padding:13px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;border:none;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .15s;}
+.qa-btn:active{transform:scale(.95);}
+.qa-btn .ic{font-size:1.5rem;}
+.qa-btn span{font-size:.65rem;font-weight:600;color:var(--muted);text-align:center;}
+
+/* CALC RESULT */
+.calc-result{background:linear-gradient(135deg,var(--primary),#0d5c34);border-radius:12px;padding:15px;color:#fff;margin-top:14px;}
+.calc-result .row{display:flex;justify-content:space-between;padding:4px 0;font-size:.86rem;}
+.calc-result .row.total{border-top:1px solid rgba(255,255,255,.3);margin-top:7px;padding-top:9px;font-weight:700;font-size:.98rem;}
+
+/* MENU */
+.menu-list{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.menu-item{display:flex;align-items:center;gap:13px;padding:15px 17px;border-bottom:1px solid var(--border);cursor:pointer;}
+.menu-item:last-child{border-bottom:none;}
+.menu-item .lbl{font-size:.9rem;font-weight:600;flex:1;}
+.menu-item .arr{color:var(--muted);font-size:.8rem;}
+
+/* PAY METHOD */
+.pay-opt{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:10px;cursor:pointer;transition:.2s;}
+.pay-opt.selected{border-color:var(--primary);background:#f0fdf4;}
+.pay-opt .ic{font-size:1.4rem;}
+.pay-opt .info{flex:1;}
+.pay-opt .info .name{font-weight:700;font-size:.9rem;}
+.pay-opt .info .sub{font-size:.75rem;color:var(--muted);}
+.pay-opt .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;}
+.pay-opt.selected .radio{border-color:var(--primary);background:var(--primary);}
+.pay-opt.selected .radio::after{content:'';width:8px;height:8px;background:#fff;border-radius:50%;}
+
+/* ADMIN TABS */
+.admin-tabs{display:flex;overflow-x:auto;gap:8px;padding:0 18px 14px;background:#1a1a2e;}
+.admin-tab{padding:7px 16px;border-radius:20px;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;border:none;transition:.2s;}
+.admin-tab.active{background:var(--accent);color:#1a1a2e;}
+.admin-tab:not(.active){background:rgba(255,255,255,.15);color:rgba(255,255,255,.8);}
+.admin-content{padding:16px;padding-bottom:20px;}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle{width:44px;height:24px;background:var(--border);border-radius:12px;position:relative;cursor:pointer;transition:.3s;}
+.toggle.on{background:var(--primary);}
+.toggle::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s;}
+.toggle.on::after{left:23px;}
+/* ANDROID OPTIMIZATIONS */
+body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+input,select,textarea{-webkit-appearance:none;border-radius:10px;}
+* {-webkit-user-select:none;user-select:none;}
+input,textarea{-webkit-user-select:text;user-select:text;}
+::-webkit-scrollbar{display:none;}
+html{scroll-behavior:smooth;}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="coin">💰</div>
+  <h1>FOCO NO <span>KUMBU</span></h1>
+  <p>Microcrédito Digital Angola</p>
+</div>
+
+<div id="toast"></div>
+
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<div id="loginScreen">
+  <div class="login-logo">
+    <div class="coin">💰</div>
+    <h1>FOCO NO <span>KUMBU</span></h1>
+    <p>Crédito rápido, seguro e digital</p>
+  </div>
+  <div class="login-box">
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchLoginTab('login',this)">Entrar</button>
+      <button class="tab-btn" onclick="switchLoginTab('register',this)">Cadastrar</button>
+      <button class="tab-btn" onclick="switchLoginTab('admin',this)">Admin</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="tabLogin">
+      <div class="fg"><label>Telemóvel</label><input id="lPhone" type="tel" placeholder="+244 9XX XXX XXX" value="+244 923456789"></div>
+      <div class="fg"><label>Senha</label><input id="lPass" type="password" placeholder="••••••••" value="123456"></div>
+      <button class="btn btn-primary" onclick="doLogin()">Entrar</button>
+      <p style="text-align:center;margin-top:12px;font-size:.8rem;color:var(--muted)">Admin: admin / admin123</p>
+    </div>
+
+    <!-- REGISTO -->
+    <div id="tabRegister" style="display:none;">
+      <div class="fg"><label>Nome Completo</label><input id="rName" type="text" placeholder="Ex: Maria João Silva"></div>
+      <div class="fg"><label>Telemóvel</label><input id="rPhone" type="tel" placeholder="+244 9XX XXX XXX"></div>
+      <div class="fg"><label>Email</label><input id="rEmail" type="email" placeholder="email@exemplo.com"></div>
+      <div class="fg"><label>Número do BI</label><input id="rBI" type="text" placeholder="005XXXXXXLA034"></div>
+      <div class="fg"><label>Data de Nascimento</label><input id="rDOB" type="date"></div>
+      <div class="fg"><label>Criar Senha</label><input id="rPass" type="password" placeholder="Mínimo 6 caracteres"></div>
+      <div class="fg"><label>Confirmar Senha</label><input id="rPass2" type="password" placeholder="Repita a senha"></div>
+      <button class="btn btn-primary" onclick="doRegister()">Criar Conta</button>
+    </div>
+
+    <!-- ADMIN LOGIN -->
+    <div id="tabAdmin" style="display:none;">
+      <div style="text-align:center;margin-bottom:14px;"><span style="font-size:2rem;">🔐</span><p style="font-size:.85rem;color:var(--muted);margin-top:4px;">Acesso restrito a administradores</p></div>
+      <div class="fg"><label>Utilizador</label><input id="aUser" type="text" placeholder="admin" value="admin"></div>
+      <div class="fg"><label>Senha Admin</label><input id="aPass" type="password" placeholder="••••••••" value="admin123"></div>
+      <button class="btn btn-primary" onclick="doAdminLogin()">Aceder ao Painel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div id="appShell" style="display:none;">
+
+  <!-- HOME -->
+  <div class="screen active" id="homeScreen">
+    <div class="topbar">
+      <div class="logo">FOCO NO <span>KUMBU</span></div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <div class="notif-bell" onclick="navTo('notifScreen','navHome')" style="cursor:pointer;font-size:1.3rem;">
+          🔔<div class="notif-badge" id="notifCount">3</div>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="hero-card">
+        <div style="font-size:.88rem;opacity:.8;margin-bottom:3px;">Olá, <span id="userName">João Silva</span> 👋</div>
+        <div style="font-size:2.3rem;font-weight:900;letter-spacing:-1px;">Kz 80.000</div>
+        <div style="font-size:.78rem;opacity:.7;">Limite disponível</div>
+        <div style="background:rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:.73rem;display:inline-block;margin-top:10px;">✅ Conta Verificada</div>
+      </div>
+      <div class="quick-actions">
+        <button class="qa-btn" onclick="navTo('solicitarScreen','navSolicitar')"><div class="ic">💳</div><span>Solicitar</span></button>
+        <button class="qa-btn" onclick="navTo('pagamentoScreen','navPagar')"><div class="ic">💸</div><span>Pagar</span></button>
+        <button class="qa-btn" onclick="navTo('multicaixaScreen','navHome')"><div class="ic">📱</div><span>Multicaixa</span></button>
+        <button class="qa-btn" onclick="navTo('notifScreen','navHome')"><div class="ic">🔔</div><span>Alertas</span></button>
+      </div>
+
+      <div class="section-title">Empréstimo Activo</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div><div style="font-weight:700;">Kz 50.000</div><div style="font-size:.78rem;color:var(--muted);">#EMP-2025-0041</div></div>
+          <span class="badge badge-green">Activo</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" style="width:45%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);">
+          <span>Pago: Kz 22.500</span><span>45%</span><span>Restante: Kz 27.500</span>
+        </div>
+        <div style="margin-top:10px;padding:10px;background:#fef9c3;border-radius:10px;font-size:.82rem;">
+          ⚠️ Próximo pagamento: <strong>15 Mai 2026 — Kz 5.500</strong>
+        </div>
+      </div>
+
+      <div class="section-title">Actividade Recente</div>
+      <div class="hist-item"><div class="hist-ic bg-green">💰</div><div style="flex:1;"><div style="font-size:.86rem;font-weight:700;">Empréstimo recebido</div><div style="font-size:.74rem;color:var(--muted);">1 Abr 2026</div></div><div style="font-weight:800;color:var(--success);">+Kz 50.000</div></div>
+      <div class="hist-item"><div class="hist-ic bg-red">📤</div><div style="flex:1;"><div style="font-size:.86rem;font-weight:700;">Pagamento efectuado</div><div style="font-size:.74rem;color:var(--muted);">15 Abr 2026</div></div><div style="font-weight:800;color:var(--danger);">-Kz 5.500</div></div>
+    </div>
+  </div>
+
+  <!-- SOLICITAR -->
+  <div class="screen" id="solicitarScreen">
+    <div class="topbar"><div class="back" onclick="goBack()">← Solicitar Empréstimo</div></div>
+    <div class="content">
+      <div class="card">
+        <div class="section-title">Simulador de Crédito</div>
+        <div class="fg">
+          <label>Valor do empréstimo</label>
+          <div class="slider-val" id="sliderVal">Kz 30.000</div>
+          <input type="range" id="loanAmount" min="10000" max="80000" step="5000" value="30000" oninput="calcLoan()">
+          <div style="display:flex;justify-content:space-between;font-size:.73rem;color:var(--muted);margin-top:3px;"><span>Kz 10.000</span><span>Kz 80.000</span></div>
+        </div>
+        <div class="fg">
+          <label>Prazo</label>
+          <select id="loanTerm" onchange="calcLoan()">
+            <option value="91">91 dias (~3 meses)</option>
+            <option value="120">120 dias (~4 meses)</option>
+            <option value="150" selected>150 dias (~5 meses)</option>
+            <option value="180">180 dias (~6 meses)</option>
+            <option value="240">240 dias (~8 meses)</option>
+          </select>
+        </div>
+        <div class="calc-result">
+          <div class="row"><span>Capital</span><span id="resCapital">Kz 30.000</span></div>
+          <div class="row"><span>Juro anual (24%)</span><span id="resJuro">—</span></div>
+          <div class="row"><span>Taxas (14%)</span><span id="resTaxas">—</span></div>
+          <div class="row total"><span>Total a pagar</span><span id="resTotal">—</span></div>
+          <div class="row"><span>Prestação mensal</span><span id="resPrest">—</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Dados do Pedido</div>
+        <div class="fg"><label>Nome completo</label><input type="text" value="João Pedro Silva"></div>
+        <div class="fg"><label>Número do BI</label><input type="text" placeholder="005XXXXXXLA034"></div>
+        <div class="fg"><label>Telemóvel</label><input type="tel" value="+244 923456789"></div>
+        <div class="fg"><label>Finalidade</label>
+          <select><option>Negócio / Comércio</option><option>Despesas pessoais</option><option>Educação</option><option>Saúde</option><option>Habitação</option></select>
+        </div>
+        <div class="fg"><label>Conta para receber (IBAN ou Multicaixa)</label><input type="text" placeholder="AO06 0044 0000 XXXX XXXX 1013 4"></div>
+        <button class="btn btn-primary" onclick="submitLoan()">Submeter Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGAMENTO -->
+  <div class="screen" id="pagamentoScreen">
+    <div class="topbar"><div class="back" onclick="goBack()">← Efectuar Pagamento</div></div>
+    <div class="content">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div><div style="font-weight:700;">Empréstimo #EMP-2025-0041</div><div style="font-size:.78rem;color:var(--muted);">Kz 50.000 · 150 dias</div></div>
+          <span class="badge badge-green">Activo</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;text-align:center;margin-top:8px;">
+          <div><div style="font-size:.73rem;color:var(--muted);">Em dívida</div><div style="font-weight:800;color:var(--danger);">Kz 27.500</div></div>
+          <div><div style="font-size:.73rem;color:var(--muted);">Próx. prestação</div><div style="font-weight:800;">Kz 5.500</div></div>
+          <div><div style="font-size:.73rem;color:var(--muted);">Vence em</div><div style="font-weight:800;">15 Mai</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Método de Pagamento</div>
+        <div class="pay-opt selected" id="pay1" onclick="selectPay('pay1','Multicaixa Express')">
+          <div class="ic">📱</div>
+          <div class="info"><div class="name">Multicaixa Express</div><div class="sub">Pagamento imediato via número</div></div>
+          <div class="radio"></div>
+        </div>
+        <div class="pay-opt" id="pay2" onclick="selectPay('pay2','Transferência Bancária')">
+          <div class="ic">🏦</div>
+          <div class="info"><div class="name">Transferência Bancária</div><div class="sub">BFA, BPC, Millennium Angola</div></div>
+          <div class="radio"></div>
+        </div>
+        <div class="pay-opt" id="pay3" onclick="selectPay('pay3','Referência ATM')">
+          <div class="ic">🏧</div>
+          <div class="info"><div class="name">Referência ATM</div><div class="sub">Pague em qualquer caixa Multicaixa</div></div>
+          <div class="radio"></div>
+        </div>
+
+        <div id="payDetails" style="margin-top:14px;"></div>
+
+        <div class="fg" style="margin-top:14px;">
+          <label>Valor a pagar (Kz)</label>
+          <input type="number" id="payAmount" value="5500" placeholder="Ex: 5500">
+        </div>
+        <button class="btn btn-primary" onclick="doPayment()">Confirmar Pagamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTICAIXA EXPRESS -->
+  <div class="screen" id="multicaixaScreen">
+    <div class="topbar"><div class="back" onclick="goBack()">← Multicaixa Express</div></div>
+    <div class="content">
+      <div class="mx-card">
+        <div style="font-size:1.1rem;font-weight:800;margin-bottom:4px;">📱 Multicaixa Express</div>
+        <div style="font-size:.85rem;opacity:.85;">Pague o seu microcrédito de forma rápida e segura</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Como pagar via Multicaixa Express</div>
+        <div class="mx-steps">
+          <div class="mx-step"><div class="mx-step-num">1</div><div><strong>Abra o app Multicaixa Express</strong><br><span style="font-size:.82rem;color:var(--muted);">No seu telemóvel Angola Telecom, Unitel ou Movicel</span></div></div>
+          <div class="mx-step"><div class="mx-step-num">2</div><div><strong>Selecione "Pagamentos"</strong><br><span style="font-size:.82rem;color:var(--muted);">Depois escolha "Empresas e Serviços"</span></div></div>
+          <div class="mx-step"><div class="mx-step-num">3</div><div><strong>Digite o código do serviço</strong><br><span style="font-size:.82rem;color:var(--muted);">Código: <strong style="color:var(--primary);">99147</strong> — FOCO NO KUMBU</span></div></div>
+          <div class="mx-step"><div class="mx-step-num">4</div><div><strong>Insira a referência abaixo</strong><br><span style="font-size:.82rem;color:var(--muted);">Use a referência única do seu empréstimo</span></div></div>
+          <div class="mx-step"><div class="mx-step-num">5</div><div><strong>Confirme com o PIN</strong><br><span style="font-size:.82rem;color:var(--muted);">O pagamento é processado em segundos</span></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Referência do seu Empréstimo</div>
+        <div class="ref-box">
+          <div style="font-size:.78rem;color:var(--muted);margin-bottom:4px;">Referência de pagamento</div>
+          <div class="ref-num" id="refNum">943 721 88</div>
+          <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">Válida até 30 Jun 2026</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-outline" style="flex:1;" onclick="copyRef()">📋 Copiar</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="showToast('Referência partilhada via WhatsApp!')">📤 Partilhar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Gerar Nova Referência ATM</div>
+        <div class="fg"><label>Valor a pagar (Kz)</label><input type="number" id="atmVal" placeholder="Ex: 5500" value="5500"></div>
+        <button class="btn btn-primary" onclick="gerarRef()">Gerar Referência</button>
+        <div id="atmResult" style="display:none;margin-top:14px;">
+          <div class="ref-box">
+            <div style="font-size:.78rem;color:var(--muted);">Entidade</div>
+            <div style="font-size:1.6rem;font-weight:900;color:var(--primary);">11 333</div>
+            <div style="font-size:.78rem;color:var(--muted);margin-top:8px;">Referência</div>
+            <div class="ref-num" id="atmRefNum">— — —</div>
+            <div style="font-size:.78rem;color:var(--muted);margin-top:4px;" id="atmValDisplay"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICAÇÕES -->
+  <div class="screen" id="notifScreen">
+    <div class="topbar"><div class="back" onclick="goBack()">← Notificações</div></div>
+    <div class="content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div class="section-title" style="margin-bottom:0;">Alertas e Avisos</div>
+        <button onclick="markAllRead()" style="background:none;border:none;color:var(--primary);font-size:.82rem;font-weight:700;cursor:pointer;">Marcar todas lidas</button>
+      </div>
+      <div id="notifList">
+        <div class="notif-item danger" id="n1">
+          <div class="notif-dot danger"></div>
+          <div style="flex:1;">
+            <div style="font-size:.88rem;font-weight:700;">⚠️ Pagamento em 5 dias!</div>
+            <div style="font-size:.8rem;color:var(--muted);margin-top:3px;">A sua prestação de Kz 5.500 vence a 15 de Maio de 2026. Efectue o pagamento para evitar juros de mora.</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:5px;">Hoje, 09:14</div>
+          </div>
+        </div>
+        <div class="notif-item warn" id="n2">
+          <div class="notif-dot warn"></div>
+          <div style="flex:1;">
+            <div style="font-size:.88rem;font-weight:700;">📊 Score de crédito actualizado</div>
+            <div style="font-size:.8rem;color:var(--muted);margin-top:3px;">O seu score subiu para 720 (Bom). Isso aumenta o seu limite disponível.</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:5px;">Ontem, 14:30</div>
+          </div>
+        </div>
+        <div class="notif-item success" id="n3">
+          <div class="notif-dot success"></div>
+          <div style="flex:1;">
+            <div style="font-size:.88rem;font-weight:700;">✅ Pagamento confirmado</div>
+            <div style="font-size:.8rem;color:var(--muted);margin-top:3px;">O seu pagamento de Kz 5.500 em 15 Abr 2026 foi confirmado com sucesso via Multicaixa Express.</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:5px;">15 Abr 2026, 11:02</div>
+          </div>
+        </div>
+        <div class="notif-item" id="n4">
+          <div class="notif-dot"></div>
+          <div style="flex:1;">
+            <div style="font-size:.88rem;font-weight:700;">💰 Empréstimo aprovado e desembolsado</div>
+            <div style="font-size:.8rem;color:var(--muted);margin-top:3px;">O seu empréstimo de Kz 50.000 foi aprovado e transferido para a sua conta BFA.</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:5px;">1 Abr 2026, 10:00</div>
+          </div>
+        </div>
+        <div class="notif-item" id="n5">
+          <div class="notif-dot"></div>
+          <div style="flex:1;">
+            <div style="font-size:.88rem;font-weight:700;">🎉 Bem-vindo ao FOCO NO KUMBU!</div>
+            <div style="font-size:.8rem;color:var(--muted);margin-top:3px;">A sua conta foi criada e verificada. Já pode solicitar o seu primeiro microcrédito!</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:5px;">28 Mar 2026, 09:45</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:20px;">Preferências de Notificação</div>
+      <div class="card">
+        <div class="toggle-row">
+          <div><div style="font-size:.88rem;font-weight:600;">Lembretes de pagamento</div><div style="font-size:.75rem;color:var(--muted);">5, 3 e 1 dia antes do vencimento</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div><div style="font-size:.88rem;font-weight:600;">Confirmações de pagamento</div><div style="font-size:.75rem;color:var(--muted);">Quando um pagamento é processado</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div><div style="font-size:.88rem;font-weight:600;">Actualizações de score</div><div style="font-size:.75rem;color:var(--muted);">Quando o score de crédito muda</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div><div style="font-size:.88rem;font-weight:600;">SMS de confirmação</div><div style="font-size:.75rem;color:var(--muted);">Receber confirmações por SMS</div></div>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="screen" id="historicoScreen">
+    <div class="topbar"><div class="back" onclick="goBack()">← Histórico</div></div>
+    <div class="content">
+      <div class="section-title">Abril 2026</div>
+      <div class="hist-item"><div class="hist-ic bg-red">📤</div><div style="flex:1;"><div style="font-size:.86rem;font-weight:700;">Pagamento efectuado</div><div style="font-size:.74rem;color:var(--muted);">15 Abr · Multicaixa Express</div></div><div style="font-weight:800;color:var(--danger);">-Kz 5.500</div></div>
+      <div class="hist-item"><div class="hist-ic bg-green">💰</div><div style="flex:1;"><div style="font-size:.86rem;font-weight:700;">Empréstimo recebido</div><div style="font-size:.74rem;color:var(--muted);">01 Abr · BFA</div></div><div style="font-weight:800;color:var(--success);">+Kz 50.000</div></div>
+      <div class="section-title" style="margin-top:14px;">Março 2026</div>
+      <div class="hist-item"><div class="hist-ic bg-red">📤</div><div style="flex:1;"><div style="font-size:.86rem;font-weight:700;">Pagamento efectuado</div><div style="font-size:.74rem;color:var(--muted);">15 Mar · Multicaixa Express</div></div><div style="font-weight:800;color:var(--danger);">-Kz 5.500</div></div>
+      <div class="hist-item"><div class="hist-ic bg-red">📤</div><div style="flex:1;"><div style="font-size:.86rem;font-weight:700;">Pagamento efectuado</div><div style="font-size:.74rem;color:var(--muted);">01 Mar · Transferência</div></div><div style="font-weight:800;color:var(--danger);">-Kz 5.500</div></div>
+      <div class="section-title" style="margin-top:14px;">Fevereiro 2026</div>
+      <div class="hist-item"><div class="hist-ic bg-red">📤</div><div style="flex:1;"><div style="font-size:.86rem;font-weight:700;">Pagamento efectuado</div><div style="font-size:.74rem;color:var(--muted);">15 Fev · ATM Multicaixa</div></div><div style="font-weight:800;color:var(--danger);">-Kz 5.500</div></div>
+      <div class="hist-item"><div class="hist-ic bg-green">✅</div><div style="flex:1;"><div style="font-size:.86rem;font-weight:700;">Empréstimo anterior liquidado</div><div style="font-size:.74rem;color:var(--muted);">01 Fev 2026</div></div><div style="font-weight:800;color:var(--success);">Liquidado</div></div>
+    </div>
+  </div>
+
+  <!-- PERFIL -->
+  <div class="screen" id="perfilScreen">
+    <div class="topbar"><div class="logo">FOCO NO <span>KUMBU</span></div></div>
+    <div class="content">
+      <div style="width:72px;height:72px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;margin:0 auto 10px;">👤</div>
+      <div style="text-align:center;font-size:1.1rem;font-weight:800;" id="profileName">João Pedro Silva</div>
+      <div style="text-align:center;color:var(--muted);font-size:.83rem;margin-bottom:18px;">+244 923 456 789 · Score: 720 ⭐</div>
+      <div class="section-title">Conta</div>
+      <div class="menu-list">
+        <div class="menu-item" onclick="showToast('A editar perfil...')"><div class="ic" style="font-size:1.2rem;">👤</div><div class="lbl">Dados pessoais</div><div class="arr">›</div></div>
+        <div class="menu-item" onclick="showToast('BI verificado ✓')"><div class="ic" style="font-size:1.2rem;">📄</div><div class="lbl">Documentos (BI)</div><div class="arr">›</div></div>
+        <div class="menu-item" onclick="navTo('notifScreen','navPerfil')"><div class="ic" style="font-size:1.2rem;">🔔</div><div class="lbl">Notificações</div><div class="arr">›</div></div>
+        <div class="menu-item" onclick="navTo('multicaixaScreen','navPerfil')"><div class="ic" style="font-size:1.2rem;">📱</div><div class="lbl">Multicaixa Express</div><div class="arr">›</div></div>
+      </div>
+      <div class="section-title" style="margin-top:18px;">Suporte</div>
+      <div class="menu-list">
+        <div class="menu-item" onclick="showToast('WhatsApp: +244 922 413 193')"><div class="ic" style="font-size:1.2rem;">💬</div><div class="lbl">Falar com suporte</div><div class="arr">›</div></div>
+        <div class="menu-item" onclick="showToast('Política de privacidade')"><div class="ic" style="font-size:1.2rem;">🔒</div><div class="lbl">Privacidade</div><div class="arr">›</div></div>
+        <div class="menu-item" onclick="doLogout()"><div class="ic" style="font-size:1.2rem;">🚪</div><div class="lbl" style="color:var(--danger);">Terminar sessão</div><div class="arr">›</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="active" id="navHome" onclick="navTo('homeScreen','navHome')"><div class="ic">🏠</div>Início</button>
+    <button id="navSolicitar" onclick="navTo('solicitarScreen','navSolicitar')"><div class="ic">💳</div>Solicitar</button>
+    <button id="navPagar" onclick="navTo('pagamentoScreen','navPagar')"><div class="ic">💸</div>Pagar</button>
+    <button id="navHistorico" onclick="navTo('historicoScreen','navHistorico')"><div class="ic">📋</div>Histórico</button>
+    <button id="navPerfil" onclick="navTo('perfilScreen','navPerfil')"><div class="ic">👤</div>Perfil</button>
+  </div>
+</div>
+
+<!-- ═══════════════ ADMIN PANEL ═══════════════ -->
+<div id="adminPanel" style="display:none;min-height:100vh;background:var(--bg);">
+  <div class="admin-topbar">
+    <div style="font-weight:800;font-size:1.05rem;">🔐 Painel Admin <span style="color:var(--accent);">FOCO NO KUMBU</span></div>
+    <button onclick="doLogout()" style="background:rgba(255,255,255,.15);border:none;color:#fff;padding:6px 12px;border-radius:8px;font-size:.8rem;cursor:pointer;">Sair</button>
+  </div>
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="adminTab('dashboard',this)">Dashboard</button>
+    <button class="admin-tab" onclick="adminTab('clientes',this)">Clientes</button>
+    <button class="admin-tab" onclick="adminTab('emprestimos',this)">Empréstimos</button>
+    <button class="admin-tab" onclick="adminTab('pagamentos',this)">Pagamentos</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="adminDashboard" class="admin-content">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="val" style="color:var(--primary);">247</div><div class="lbl">Clientes activos</div><div class="trend trend-up">↑ +12 este mês</div></div>
+      <div class="stat-card"><div class="val" style="color:var(--accent);">89</div><div class="lbl">Empréstimos activos</div><div class="trend trend-up">↑ +5 esta semana</div></div>
+      <div class="stat-card"><div class="val" style="color:var(--success);">Kz 4.2M</div><div class="lbl">Carteira total</div><div class="trend trend-up">↑ +8% vs mês ant.</div></div>
+      <div class="stat-card"><div class="val" style="color:var(--danger);">13</div><div class="lbl">Pagamentos em atraso</div><div class="trend trend-down">↓ -2 vs mês ant.</div></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="val" style="color:var(--primary);font-size:1.3rem;">Kz 320K</div><div class="lbl">Recebido este mês</div></div>
+      <div class="stat-card"><div class="val" style="color:var(--warn);font-size:1.3rem;">7</div><div class="lbl">Pedidos pendentes</div></div>
+    </div>
+    <div class="section-title">Pedidos Pendentes de Aprovação</div>
+    <div class="card">
+      <div class="client-row">
+        <div class="client-avatar">MJ</div>
+        <div class="client-info"><div class="name">Maria João Pereira</div><div class="sub">Kz 40.000 · 150 dias · Negócio</div></div>
+        <div class="client-actions">
+          <button class="btn btn-primary btn-sm" onclick="approveClient('Maria João')">✓ Aprovar</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectClient('Maria João')">✗</button>
+        </div>
+      </div>
+      <div class="client-row">
+        <div class="client-avatar">AS</div>
+        <div class="client-info"><div class="name">António Santos Bula</div><div class="sub">Kz 25.000 · 91 dias · Pessoal</div></div>
+        <div class="client-actions">
+          <button class="btn btn-primary btn-sm" onclick="approveClient('António Santos')">✓ Aprovar</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectClient('António Santos')">✗</button>
+        </div>
+      </div>
+      <div class="client-row">
+        <div class="client-avatar">LN</div>
+        <div class="client-info"><div class="name">Luísa Neto Cardoso</div><div class="sub">Kz 60.000 · 180 dias · Educação</div></div>
+        <div class="client-actions">
+          <button class="btn btn-primary btn-sm" onclick="approveClient('Luísa Neto')">✓ Aprovar</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectClient('Luísa Neto')">✗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIENTES -->
+  <div id="adminClientes" class="admin-content" style="display:none;">
+    <div style="display:flex;gap:10px;margin-bottom:14px;">
+      <input type="text" placeholder="🔍 Pesquisar cliente..." style="flex:1;padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:.88rem;outline:none;" oninput="filterClients(this.value)">
+    </div>
+    <div id="clientList">
+      <div class="card" style="padding:14px;">
+        <div class="client-row" style="padding:10px 0;">
+          <div class="client-avatar">JS</div>
+          <div class="client-info"><div class="name">João Pedro Silva</div><div class="sub">+244 923456789 · Score: 720</div></div>
+          <span class="badge badge-green">Activo</span>
+        </div>
+        <div class="client-row" style="padding:10px 0;">
+          <div class="client-avatar">MJ</div>
+          <div class="client-info"><div class="name">Maria João Pereira</div><div class="sub">+244 912345678 · Score: 680</div></div>
+          <span class="badge badge-yellow">Pendente</span>
+        </div>
+        <div class="client-row" style="padding:10px 0;">
+          <div class="client-avatar">AS</div>
+          <div class="client-info"><div class="name">António Santos Bula</div><div class="sub">+244 934567890 · Score: 610</div></div>
+          <span class="badge badge-yellow">Pendente</span>
+        </div>
+        <div class="client-row" style="padding:10px 0;">
+          <div class="client-avatar">LN</div>
+          <div class="client-info"><div class="name">Luísa Neto Cardoso</div><div class="sub">+244 945678901 · Score: 750</div></div>
+          <span class="badge badge-green">Activo</span>
+        </div>
+        <div class="client-row" style="padding:10px 0;border-bottom:none;">
+          <div class="client-avatar">PK</div>
+          <div class="client-info"><div class="name">Pedro Kambinda</div><div class="sub">+244 956789012 · Score: 540</div></div>
+          <span class="badge badge-red">Em atraso</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPRÉSTIMOS -->
+  <div id="adminEmprestimos" class="admin-content" style="display:none;">
+    <div class="section-title">Empréstimos Activos</div>
+    <div class="card" style="padding:14px;margin-bottom:14px;">
+      <div class="client-row" style="padding:8px 0;">
+        <div style="flex:1;"><div style="font-size:.85rem;font-weight:700;">#EMP-2025-0041 · João Silva</div><div style="font-size:.75rem;color:var(--muted);">Kz 50.000 · 45% pago · Vence 15 Jun</div><div class="prog-bar" style="margin:6px 0;"><div class="prog-fill" style="width:45%"></div></div></div>
+        <span class="badge badge-green">Activo</span>
+      </div>
+      <div class="client-row" style="padding:8px 0;">
+        <div style="flex:1;"><div style="font-size:.85rem;font-weight:700;">#EMP-2025-0038 · Luísa Neto</div><div style="font-size:.75rem;color:var(--muted);">Kz 30.000 · 70% pago · Vence 01 Mai</div><div class="prog-bar" style="margin:6px 0;"><div class="prog-fill" style="width:70%"></div></div></div>
+        <span class="badge badge-green">Activo</span>
+      </div>
+      <div class="client-row" style="padding:8px 0;border-bottom:none;">
+        <div style="flex:1;"><div style="font-size:.85rem;font-weight:700;">#EMP-2025-0035 · Pedro Kambinda</div><div style="font-size:.75rem;color:var(--muted);">Kz 20.000 · 30% pago · ATRASADO</div><div class="prog-bar" style="margin:6px 0;"><div class="prog-fill" style="width:30%;background:var(--danger)"></div></div></div>
+        <span class="badge badge-red">Atraso</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="showToast('Relatório exportado em PDF!')">📥 Exportar Relatório</button>
+  </div>
+
+  <!-- PAGAMENTOS -->
+  <div id="adminPagamentos" class="admin-content" style="display:none;">
+    <div class="section-title">Pagamentos Recentes</div>
+    <div class="hist-item"><div class="hist-ic bg-green">✅</div><div style="flex:1;"><div style="font-size:.85rem;font-weight:700;">João Silva · #EMP-0041</div><div style="font-size:.74rem;color:var(--muted);">15 Abr 2026 · Multicaixa Express</div></div><div style="font-weight:800;color:var(--success);">+Kz 5.500</div></div>
+    <div class="hist-item"><div class="hist-ic bg-green">✅</div><div style="flex:1;"><div style="font-size:.85rem;font-weight:700;">Luísa Neto · #EMP-0038</div><div style="font-size:.74rem;color:var(--muted);">14 Abr 2026 · Transferência BFA</div></div><div style="font-weight:800;color:var(--success);">+Kz 4.200</div></div>
+    <div class="hist-item"><div class="hist-ic bg-yellow">⏳</div><div style="flex:1;"><div style="font-size:.85rem;font-weight:700;">Pedro Kambinda · #EMP-0035</div><div style="font-size:.74rem;color:var(--muted);">Venceu 01 Abr 2026 · ATM</div></div><div style="font-weight:800;color:var(--warn);">Pendente</div></div>
+    <div class="hist-item"><div class="hist-ic bg-green">✅</div><div style="flex:1;"><div style="font-size:.85rem;font-weight:700;">João Silva · #EMP-0041</div><div style="font-size:.74rem;color:var(--muted);">01 Abr 2026 · Multicaixa</div></div><div style="font-weight:800;color:var(--success);">+Kz 5.500</div></div>
+    <div style="margin-top:14px;display:flex;gap:10px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="showToast('Enviando lembretes SMS...')">📲 Enviar Lembretes</button>
+      <button class="btn btn-outline" style="flex:1;" onclick="showToast('Relatório exportado!')">📥 Exportar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div style="text-align:center;padding:8px 0;">
+      <div style="font-size:3.8rem;margin-bottom:10px;" id="modalIcon">✅</div>
+      <h3 id="modalTitle" style="font-size:1.1rem;font-weight:800;margin-bottom:8px;"></h3>
+      <p style="font-size:.86rem;color:var(--muted);margin-bottom:18px;" id="modalMsg"></p>
+      <button class="btn btn-primary" onclick="closeModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// DATA
+const users = [
+  {phone:'+244 923456789',pass:'123456',name:'João Pedro Silva'},
+  {phone:'+244 912345678',pass:'senha123',name:'Maria João Pereira'}
+];
+
+let prevScreen = 'homeScreen';
+let currentNav = 'navHome';
+let selectedPayMethod = 'pay1';
+
+// SPLASH
+setTimeout(()=>{
+  document.getElementById('splash').style.opacity='0';
+  setTimeout(()=>document.getElementById('splash').style.display='none',600);
+},2200);
+
+// LOGIN TABS
+function switchLoginTab(tab, btn) {
+  ['tabLogin','tabRegister','tabAdmin'].forEach(t=>document.getElementById(t).style.display='none');
+  document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).style.display='block';
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function doLogin() {
+  const p = document.getElementById('lPhone').value.trim();
+  const pw = document.getElementById('lPass').value.trim();
+  const u = users.find(u=>u.phone===p && u.pass===pw);
+  if (!u) { showToast('Credenciais incorrectas!'); return; }
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appShell').style.display='block';
+  document.getElementById('userName').textContent = u.name.split(' ')[0]+' '+u.name.split(' ')[1];
+  document.getElementById('profileName').textContent = u.name;
+  showToast('Bem-vindo, '+u.name.split(' ')[0]+'! 👋');
+}
+
+function doAdminLogin() {
+  const u = document.getElementById('aUser').value;
+  const p = document.getElementById('aPass').value;
+  if (u==='admin' && p==='admin123') {
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('adminPanel').style.display='block';
+    showToast('Painel Admin carregado ✓');
+  } else { showToast('Credenciais admin incorrectas!'); }
+}
+
+function doRegister() {
+  const name = document.getElementById('rName').value;
+  const phone = document.getElementById('rPhone').value;
+  const bi = document.getElementById('rBI').value;
+  const pass = document.getElementById('rPass').value;
+  const pass2 = document.getElementById('rPass2').value;
+  if (!name||!phone||!bi||!pass) { showToast('Preencha todos os campos!'); return; }
+  if (pass !== pass2) { showToast('As senhas não coincidem!'); return; }
+  if (pass.length < 6) { showToast('Senha deve ter mínimo 6 caracteres!'); return; }
+  users.push({phone, pass, name});
+  showModal('🎉','Conta Criada!','A sua conta foi criada com sucesso! Já pode entrar com o seu telemóvel e senha.');
+  switchLoginTab('login', document.querySelectorAll('.tab-btn')[0]);
+}
+
+function doLogout() {
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('adminPanel').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  showToast('Sessão terminada');
+}
+
+// NAVIGATION
+function navTo(screenId, navId) {
+  prevScreen = document.querySelector('.screen.active')?.id || 'homeScreen';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));
+  if (navId) document.getElementById(navId)?.classList.add('active');
+  currentNav = navId;
+}
+function goBack() { navTo(prevScreen, currentNav); }
+
+// ADMIN TABS
+function adminTab(tab, btn) {
+  ['Dashboard','Clientes','Emprestimos','Pagamentos'].forEach(t=>{
+    const el = document.getElementById('admin'+t);
+    if (el) el.style.display='none';
+  });
+  document.getElementById('admin'+tab.charAt(0).toUpperCase()+tab.slice(1)).style.display='block';
+  document.querySelectorAll('.admin-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function approveClient(name) { showToast(name+' — Empréstimo APROVADO ✓'); }
+function rejectClient(name) { showToast(name+' — Pedido recusado'); }
+function filterClients(v) { /* visual only */ }
+
+// LOAN CALC
+function calcLoan() {
+  const val = +document.getElementById('loanAmount').value;
+  const days = +document.getElementById('loanTerm').value;
+  document.getElementById('sliderVal').textContent='Kz '+val.toLocaleString('pt-PT');
+  const juro = val*0.24/365*days;
+  const taxas = val*0.14;
+  const total = val+juro+taxas;
+  const months = days/30;
+  const prest = total/months;
+  document.getElementById('resCapital').textContent='Kz '+val.toLocaleString('pt-PT');
+  document.getElementById('resJuro').textContent='Kz '+Math.round(juro).toLocaleString('pt-PT');
+  document.getElementById('resTaxas').textContent='Kz '+Math.round(taxas).toLocaleString('pt-PT');
+  document.getElementById('resTotal').textContent='Kz '+Math.round(total).toLocaleString('pt-PT');
+  document.getElementById('resPrest').textContent='Kz '+Math.round(prest).toLocaleString('pt-PT');
+}
+calcLoan();
+
+function submitLoan() {
+  showModal('✅','Pedido Submetido!','O seu pedido foi enviado com sucesso. Receberá uma resposta em minutos via SMS e WhatsApp.');
+}
+
+// PAYMENT
+function selectPay(id, name) {
+  ['pay1','pay2','pay3'].forEach(p=>document.getElementById(p)?.classList.remove('selected'));
+  document.getElementById(id).classList.add('selected');
+  selectedPayMethod = id;
+  const details = document.getElementById('payDetails');
+  if (name==='Multicaixa Express') {
+    details.innerHTML='<div style="background:#f0fdf4;border-radius:10px;padding:12px;font-size:.83rem;"><strong>📱 Multicaixa Express</strong><br>Número de destino: <strong style="color:var(--primary);">+244 922 413 193</strong><br>Referência: <strong>EMP-2025-0041</strong></div>';
+  } else if (name==='Transferência Bancária') {
+    details.innerHTML='<div style="background:#eff6ff;border-radius:10px;padding:12px;font-size:.83rem;"><strong>🏦 Transferência Bancária</strong><br>Banco: BFA Angola<br>IBAN: <strong>AO06 0044 0000 1234 5678 1013 4</strong><br>Referência: <strong>EMP-2025-0041</strong></div>';
+  } else {
+    details.innerHTML='<div style="background:#fef9c3;border-radius:10px;padding:12px;font-size:.83rem;"><strong>🏧 Referência ATM</strong><br>Entidade: <strong>11 333</strong><br>Referência: <strong>943 721 88</strong><br>Pague em qualquer caixa Multicaixa</div>';
+  }
+}
+// init
+selectPay('pay1','Multicaixa Express');
+
+function doPayment() {
+  const amt = document.getElementById('payAmount').value;
+  if (!amt||+amt<=0) { showToast('Insira um valor válido!'); return; }
+  showModal('💸','Pagamento Confirmado!',`Pagamento de Kz ${(+amt).toLocaleString('pt-PT')} processado com sucesso. Obrigado por estar em dia!`);
+}
+
+// MULTICAIXA
+function copyRef() {
+  navigator.clipboard?.writeText('943 721 88').catch(()=>{});
+  showToast('Referência copiada: 943 721 88');
+}
+function gerarRef() {
+  const val = document.getElementById('atmVal').value;
+  if (!val) { showToast('Insira o valor!'); return; }
+  const ref = Math.floor(Math.random()*90000000+10000000).toString().replace(/(\d{3})(\d{3})(\d{2})/,'$1 $2 $3');
+  document.getElementById('atmRefNum').textContent = ref;
+  document.getElementById('atmValDisplay').textContent = 'Valor: Kz '+Number(val).toLocaleString('pt-PT');
+  document.getElementById('atmResult').style.display='block';
+  showToast('Referência ATM gerada!');
+}
+
+// NOTIFICATIONS
+function markAllRead() {
+  document.getElementById('notifCount').style.display='none';
+  showToast('Todas as notificações marcadas como lidas ✓');
+}
+
+// MODAL
+function showModal(icon, title, msg) {
+  document.getElementById('modalIcon').textContent=icon;
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalMsg').textContent=msg;
+  document.getElementById('successModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('successModal').classList.remove('open');
+}
+
+// TOAST
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+<script>
+// Prevenir zoom no Android
+document.addEventListener("touchstart",function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
+var lastTouch=0;
+document.addEventListener("touchend",function(e){var now=Date.now();if(now-lastTouch<=300)e.preventDefault();lastTouch=now;},{passive:false});
+// Botão back Android
+window.addEventListener("popstate",function(){var active=document.querySelector(".screen.active");if(active&&active.id!=="homeScreen"){navTo("homeScreen","navHome");}});
+history.pushState(null,null,window.location.href);
+</script>
+</body>
+</html>
